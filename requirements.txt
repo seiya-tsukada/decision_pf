@@ -1,0 +1,8 @@
+# Runtime dependencies for the Vercel Python Function (api/index.py).
+# Local/Docker development uses backend/requirements.txt.
+fastapi==0.115.12
+pydantic==2.11.4
+pydantic-settings==2.9.1
+httpx==0.28.1
+python-multipart==0.0.20
+PyYAML==6.0.2

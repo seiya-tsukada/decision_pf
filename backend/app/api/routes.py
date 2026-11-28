@@ -1,14 +1,18 @@
 import csv
 import io
 from fastapi import APIRouter, HTTPException, UploadFile, File
+from app.core.config import settings
 from app.packs.definitions import PACKS
 from app.schemas import DecisionRequest, ReviewRequest
 from app.services.decision import execute, RUNS
 
 router = APIRouter()
 
+# Vercel Functions reject request/response bodies over 4.5MB, so keep uploads below that.
+MAX_CSV_BYTES = 4 * 1024 * 1024
+
 @router.get("/health")
-def health(): return {"status": "ok", "service": "decisionops-api"}
+def health(): return {"status": "ok", "service": "decisionops-api", "provider": settings.decisionops_provider}
 
 @router.get("/packs")
 def list_packs(): return list(PACKS.values())
@@ -22,8 +26,8 @@ def get_pack(pack_id: str):
 async def preview_csv(file: UploadFile = File(...)):
     if not file.filename or not file.filename.lower().endswith(".csv"):
         raise HTTPException(400, "CSV file required")
-    content = await file.read(5 * 1024 * 1024 + 1)
-    if len(content) > 5 * 1024 * 1024: raise HTTPException(413, "CSV must be 5MB or smaller")
+    content = await file.read(MAX_CSV_BYTES + 1)
+    if len(content) > MAX_CSV_BYTES: raise HTTPException(413, "CSV must be 4MB or smaller")
     try:
         text = content.decode("utf-8-sig")
         reader = csv.DictReader(io.StringIO(text))

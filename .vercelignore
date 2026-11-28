@@ -1,0 +1,14 @@
+**/node_modules
+**/__pycache__
+**/.venv
+**/.pytest_cache
+frontend/dist
+backend/tests
+backend/Dockerfile
+frontend/Dockerfile
+docker-compose.yml
+migration
+seed
+.env
+.env.*
+!.env.example
