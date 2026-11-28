@@ -1,8 +1,13 @@
 import importlib.util
 from pathlib import Path
+
+import pytest
 from fastapi.testclient import TestClient
 
 ENTRY = Path(__file__).resolve().parents[2] / "api" / "index.py"
+
+# The Docker backend container mounts only ./backend, so the Vercel entry is absent there.
+pytestmark = pytest.mark.skipif(not ENTRY.exists(), reason="api/index.py not available (e.g. inside the backend container)")
 
 
 def load_app():

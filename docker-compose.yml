@@ -4,9 +4,11 @@ services:
     ports:
       - "8000:8000"
     env_file:
-      - .env
+      # Optional: without .env, settings fall back to defaults (DECISIONOPS_PROVIDER=mock).
+      - path: .env
+        required: false
     environment:
-      CORS_ORIGINS: http://localhost:5173
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
     volumes:
       - ./backend:/app
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
@@ -16,7 +18,8 @@ services:
     ports:
       - "5173:5173"
     environment:
-      VITE_API_BASE_URL: http://localhost:8000/api/v1
+      # The browser calls same-origin /api (as on Vercel); Vite proxies it to the backend container.
+      VITE_DEV_API_PROXY: http://backend:8000
     volumes:
       - ./frontend:/app
       - /app/node_modules
