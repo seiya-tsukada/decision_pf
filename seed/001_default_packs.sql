@@ -1,0 +1,10 @@
+-- Optional seed template. Idempotent by (workspace_id, slug).
+-- Create a workspace first, then replace the placeholder UUID below with its ID.
+-- This seed is intentionally not auto-run because workspace ownership/auth setup is deployment-specific.
+-- Example:
+-- insert into public.decision_packs (workspace_id, slug, name, domain, description)
+-- values
+-- ('00000000-0000-0000-0000-000000000001', 'pdm-prioritization', 'PdM Prioritization', 'product_management', 'Product initiative review'),
+-- ('00000000-0000-0000-0000-000000000001', 'hr-evaluation-review', 'HR Evaluation Review', 'human_resources', 'Evaluation documentation quality review')
+-- on conflict (workspace_id, slug) do update
+-- set name = excluded.name, domain = excluded.domain, description = excluded.description;
