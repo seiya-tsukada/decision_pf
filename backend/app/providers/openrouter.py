@@ -34,7 +34,7 @@ class OpenRouterProvider:
             "response_format": {"type": "json_schema", "json_schema": {"name": "decision_result", "strict": True, "schema": schema}},
             "provider": {"zdr": settings.openrouter_zdr, "data_collection": settings.openrouter_data_collection, "allow_fallbacks": False},
         }
-        async with httpx.AsyncClient(timeout=90) as client:
+        async with httpx.AsyncClient(timeout=settings.openrouter_timeout_seconds) as client:
             response = await client.post(
                 f"{settings.openrouter_base_url.rstrip('/')}/chat/completions",
                 headers={"Authorization": f"Bearer {settings.openrouter_api_key}", "Content-Type": "application/json"},

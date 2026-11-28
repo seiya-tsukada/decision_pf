@@ -53,6 +53,41 @@ Supabase / PostgreSQL schema: migration/001_initial_schema.sql
 | Decision provider | Mock / OpenRouter / Jev adapter placeholder |
 | Database target | Supabase PostgreSQL |
 | Local runtime | Docker Compose |
+| Hosting | Vercel (Static + Python Function) |
+
+## Vercelへのデプロイ
+
+リポジトリルートの `vercel.json` により、1つのVercelプロジェクトでフロントエンドとAPIの両方が動きます。
+
+```text
+Vercel
+ ├─ Static (frontend/dist)          … npm --prefix frontend run build
+ └─ Python Function (api/index.py)  … /api/* をFastAPI (backend/app) にrewrite
+```
+
+1. Vercelでこのリポジトリをインポートします。**Root Directoryはリポジトリルートのまま**にしてください（Framework Preset / Build設定は `vercel.json` が上書きします）。
+2. 必要に応じてEnvironment Variablesを設定します（未設定なら `DECISIONOPS_PROVIDER=mock` で動作します）。
+   - `DECISIONOPS_PROVIDER` = `mock` / `openrouter`
+   - `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` など（OpenRouter利用時のみ）
+3. デプロイ後、以下で確認できます。
+   - Web: `https://<project>.vercel.app/`
+   - Health: `https://<project>.vercel.app/api/v1/health`
+   - API docs: `https://<project>.vercel.app/api/docs`
+
+CLIから行う場合:
+
+```bash
+npx vercel
+```
+
+フロントエンドとAPIは同一オリジンなので `VITE_API_BASE_URL` やCORS設定は不要です（APIを別ホストに置く場合のみ `VITE_API_BASE_URL` を設定）。
+
+### Vercel上での制約
+
+- **run履歴はメモリ保持**のため、関数インスタンス間で共有されず、短時間で消えます。`GET /runs/{run_id}` と人間レビューAPIは同じインスタンスに当たった場合のみ動作します（現在のUIはこれらを使っていません）。永続化はSupabase接続フェーズで対応します。
+- リクエスト/レスポンスの上限（4.5MB）に合わせ、CSVアップロードは**最大4MB**です。
+- 関数の最大実行時間は `vercel.json` の `maxDuration`（60秒）です。OpenRouter利用時はレコードを並列（`PROVIDER_CONCURRENCY`、既定8）で評価しますが、行数が多いとタイムアウトする可能性があります。
+- Python依存関係はルートの `requirements.txt`（実行時のみ）で管理します。`backend/requirements.txt` はローカル/Docker用です。
 
 ## ローカル起動
 
@@ -65,7 +100,7 @@ docker compose up --build
 
 - Web: http://localhost:5173
 - API: http://localhost:8000
-- API docs: http://localhost:8000/docs
+- API docs: http://localhost:8000/api/docs
 
 初期値は `DECISIONOPS_PROVIDER=mock` です。外部AIへの通信は行いません。
 
@@ -119,7 +154,7 @@ Supabase docs: https://supabase.com/docs
 
 ## API
 
-Base URL: `http://localhost:8000/api/v1`
+Base URL: `http://localhost:8000/api/v1`（Vercelでは `https://<project>.vercel.app/api/v1`）
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -193,6 +228,8 @@ npm install
 npm run dev
 ```
 
+`vite dev` は `/api` を `http://localhost:8000` にプロキシします（変更する場合は `VITE_DEV_API_PROXY`）。
+
 ## ライセンス方針
 
 現時点ではライセンス未確定です。公開前に採用ライセンスを確定し、`LICENSE` を追加してください。候補はApache-2.0（採用・再利用を促進）、AGPL-3.0（ネットワーク経由の改変提供にもソース公開義務が及び得る）、BSL 1.1（一定期間の利用条件を設定）です。商用版の提供、コントリビューターの著作権、第三者OSSのライセンス・NOTICEを法務確認してから公開します。
@@ -200,6 +237,7 @@ npm run dev
 ## ディレクトリ
 
 ```text
+api/            Vercel Python Function entrypoint (FastAPIを公開)
 frontend/       React + TypeScript UI
 backend/        FastAPI application
 migration/      Supabase PostgreSQL migrations (idempotent SQL)
