@@ -102,7 +102,15 @@ docker compose up --build
 - API: http://localhost:8000
 - API docs: http://localhost:8000/api/docs
 
-初期値は `DECISIONOPS_PROVIDER=mock` です。外部AIへの通信は行いません。
+初期値は `DECISIONOPS_PROVIDER=mock` です。外部AIへの通信は行いません。`.env` は任意で、無い場合もMock設定で起動します。
+
+ブラウザは同一オリジンの `/api` を呼び、Vite dev serverが `backend` コンテナ（`http://backend:8000`）へプロキシします（Vercelと同じ構成）。
+
+テスト（`tests/test_vercel_entry.py` はコンテナ内では `api/` が無いためskipされます）:
+
+```bash
+docker compose exec backend pytest -q
+```
 
 ### OpenRouterを使う場合
 
